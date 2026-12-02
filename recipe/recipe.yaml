@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.19.1"
+  version: "0.19.2"
   python_min: "3.12"
 
 recipe:
@@ -10,7 +10,7 @@ recipe:
 
 source:
   - url: https://pypi.org/packages/source/c/cstar-ocean/cstar_ocean-${{ version }}.tar.gz
-    sha256: 0a75e9729f31dde4c83c461547723fde847b9129dc7c063be06666a08fd05bae
+    sha256: 54f6bb94c64cf2261f85095af20b67031d8a07eb060cc9cde20e8509338a0641
 
 build:
   number: 0
@@ -48,6 +48,10 @@ outputs:
         - setuptools-scm >=7.0
       run:
         - python >=${{ python_min }}
+        # C-Star clones ROMS, MARBL and ParallelIO with git; from 0.19.2 it wants
+        # git inside the environment (`cstar system check` flags one outside it:
+        # compute nodes may not have it). Mirrors the conda environment files.
+        - git
         - fakeredis <2.35
         - networkx >=3.6.1
         - psutil >=7.2.2
@@ -140,6 +144,8 @@ outputs:
           # the agent skills ship as package data under
           # cstar/additional_files/skills/ from 0.19.0 (C-Star #912)
           - cstar skill path cstar-system
+          # git is a run dependency from 0.19.2 (C-Star #984)
+          - git --version
 
     about:
       homepage: https://www.cworthy.org
