@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.19.2"
+  version: "0.20.0"
   python_min: "3.12"
 
 recipe:
@@ -10,7 +10,7 @@ recipe:
 
 source:
   - url: https://pypi.org/packages/source/c/cstar-ocean/cstar_ocean-${{ version }}.tar.gz
-    sha256: 54f6bb94c64cf2261f85095af20b67031d8a07eb060cc9cde20e8509338a0641
+    sha256: b3b98fe7e9279c21db0c7ab93cfd517e18e688b7611e0df141b51c6e6810fbed
 
 build:
   number: 0
@@ -63,12 +63,13 @@ outputs:
         - pyyaml >=6.0,<7
         - f90nml >=1.4
         - numpy >2.0,<2.4
-        # >=5.4.0: `bottom_fill_blend_m` (Forge and nest_ic), the CONUS404
-        # surface source and the surface-forcing blend; 5.3.0 added the interior-
+        # >=5.5.0: GLORYS as a Forge SSS restoring source (C-Star #978);
+        # 5.4.0 added `bottom_fill_blend_m` (Forge and nest_ic), the CONUS404
+        # surface source and the surface-forcing blend; 5.3.0 the interior-
         # only CDR metrics `UpscaledCDR` needs, 5.2.2 Python 3.14 support, and
         # all 5.2+ are free of the old xarray<2025.8 cap, so the solver can reach
         # xarray 2026.9 (below)
-        - roms-tools >=5.4.0,<6
+        - roms-tools >=5.5.0,<6
         - typer <=0.25
         # shell detection for `cstar env shell-init`
         - shellingham >=1.3
