@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.20.1"
+  version: "0.21.0"
   python_min: "3.12"
 
 recipe:
@@ -10,7 +10,7 @@ recipe:
 
 source:
   - url: https://pypi.org/packages/source/c/cstar-ocean/cstar_ocean-${{ version }}.tar.gz
-    sha256: f6bcbbc5f0b0215674f839c48bf8d385d62b1a584f94dfe21435ddf3b3f004d1
+    sha256: 1129b0b123f5a1b81452c015413229de88de9af780e6a33257a893ce02570ae8
 
 build:
   number: 0
@@ -63,13 +63,15 @@ outputs:
         - pyyaml >=6.0,<7
         - f90nml >=1.4
         - numpy >2.0,<2.4
-        # >=5.5.0: GLORYS as a Forge SSS restoring source (C-Star #978);
+        # >=5.6.0: custom topography, a Forge `topography_source: custom` from
+        # a CSV or netCDF of lat/lon/z (roms-tools #757, C-Star #1050);
+        # 5.5.0 added GLORYS as a Forge SSS restoring source (C-Star #978);
         # 5.4.0 added `bottom_fill_blend_m` (Forge and nest_ic), the CONUS404
         # surface source and the surface-forcing blend; 5.3.0 the interior-
         # only CDR metrics `UpscaledCDR` needs, 5.2.2 Python 3.14 support, and
         # all 5.2+ are free of the old xarray<2025.8 cap, so the solver can reach
         # xarray 2026.9 (below)
-        - roms-tools >=5.5.0,<6
+        - roms-tools >=5.6.0,<6
         - typer <=0.25
         # cstar.applications.forge.stack compares the installed roms-tools with
         # a Forge blueprint's pin (PEP 440 versions; C-Star #1013)
@@ -147,6 +149,9 @@ outputs:
           - cstar run compress --help
           # lists catalog and Forge-generated blueprints, new in 0.20.1 (C-Star #1012)
           - cstar blueprint ls --help
+          # stop or cancel a workplan run, new in 0.21.0 (C-Star #1016)
+          - cstar run pause --help
+          - cstar run cancel --help
           # the agent skills ship as package data under
           # cstar/additional_files/skills/ from 0.19.0 (C-Star #912)
           - cstar skill path cstar-system
@@ -194,8 +199,10 @@ outputs:
         - libpnetcdf
         # ParallelIO's CMake configure calls find_package(PkgConfig); without it
         # the ROMS build fails on a machine with no system pkg-config (0.17.0
-        # users on a clean Linux box hit this)
-        - pkg-config
+        # users on a clean Linux box hit this). pkgconf replaces the pkg-config
+        # package; its default `compat` build installs the
+        # `pkg-config` command that CMake looks for (tested below)
+        - pkgconf
         # ucla-roms Makefiles require GNU-flavored rsync; macOS system rsync lacks the needed flags
         - rsync
         # local-launcher walltimes (max_walltime / force_kill_timeout) run the step
